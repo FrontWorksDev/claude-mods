@@ -1,0 +1,14 @@
+{
+  "name": "claude-mods",
+  "private": true,
+  "workspaces": ["mods/*"],
+  "scripts": {
+    "validate": "bun run --filter '*' validate",
+    "typecheck": "bun run --filter '*' typecheck",
+    "test": "bun run --filter '*' --if-present test",
+    "check": "bun run validate && bun run typecheck && bun run test"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}
