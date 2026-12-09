@@ -2,6 +2,7 @@
 
 Claude Code の mod（function hooks プラグイン）を複数作って公開するモノレポ。
 リポジトリ自体が marketplace（`.claude-plugin/marketplace.json`）で、各 mod は `mods/<mod-name>/` に置く。
+（どちらも最初の mod を作るときに作成する。mod が0個の間は `bun run check` などが「No workspace packages matched」で失敗するが正常）
 
 ## 最初に必ずやること
 
@@ -82,6 +83,7 @@ bun run --filter <mod-name> typecheck        # 1つの mod だけ
 
 - `test` はテストファイル（`*.test.ts(x)`）がある mod にだけ書く（無いと `claude plugin test` が失敗する。ルートは `--if-present` で飛ばす）。
 - **`bun test` ではなく `bun run test`**。`bun test` は bun 自身のテストランナーが動いてしまう。
+- `claude plugin validate` の「Plugin directory checks」（README_TRIVIAL、ICON_MISSING など）は公式ディレクトリへの申請用の指摘で、合否には影響しない。申請しない限り対応不要。
 - 動作確認: `claude --plugin-dir mods/<mod-name>`（保存で自動リロード、`--debug` でフック失敗の詳細）。
   ローカル marketplace として入れる場合は `claude plugin marketplace add <このリポジトリ>` → install、以降は編集 → `/reload-plugins`。
 
@@ -92,18 +94,8 @@ bun run --filter <mod-name> typecheck        # 1つの mod だけ
 
 ## 注意事項
 
-- `.env` には秘密情報（`.sigil` によると `GH_TOKEN`）が入っている。**読まない・表示しない・コミットしない**（`.gitignore` 済み）。
+- `.env` には秘密情報が入っている。**読まない・表示しない・コミットしない**（`.gitignore` 済み）。
 - コミットはユーザーに頼まれたときだけ。
-
-## コミットの手順(sigil)
-
-コンテナの `.git` は読み取り専用で、`git commit` / `add` / `push` / `switch -c` は失敗する。回避しない(`.git` の書き換え、別の場所への clone、設定の変更はしない)。ブランチの作成・確認・push は利用者がホストで行う。
-
-1. リポジトリ最上位の `.sigil-commit` にコミットメッセージを書く(1 行目は件名、空行、本文。タブと改行以外の制御文字や、向きを変える特殊文字は入れない。`#` で始まる行もそのままメッセージになる)
-2. 利用者にホストで `sigil commit` を実行してもらう。一部だけなら `sigil commit -- <path>...`
-3. 利用者の確認と push が終わるまで待つ
-
-`.sigil-commit` と `.sigil`(利用者の sigil 設定。`apps/web/.sigil` などで env を渡す)は `.gitignore` 済み。
 
 ## コミットメッセージ
 
@@ -116,7 +108,7 @@ bun run --filter <mod-name> typecheck        # 1つの mod だけ
 ## プルリクエスト
 
 - 明示的に指示があるまで PR は作成しない
-- `gh` コマンドで PR 作成（利用者がホストでブランチを push した後）
+- `gh` コマンドで PR 作成
 - PR の説明に含めるセクション:
   - **概要：** - 目的と背景
   - **対象 mod：** - mod 名と `version` の変更（例: `foo` 0.1.0 → 0.2.0）
